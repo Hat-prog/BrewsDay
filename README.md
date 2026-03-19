@@ -13,7 +13,6 @@ A coffee shop review social network built with Next.js, Clerk, Supabase and Radi
 - Not-found page for missing profiles
 
 ## Goals not achieved
-- Full production deployment due to Clerk requiring DNS configuration for .vercel.app domains
 
 ## Reflection
 The most challenging part was version compatibility between Next.js 16, Clerk v7 and Turbopack. The Supabase integration was straightforward once the await on auth() was correctly applied.
