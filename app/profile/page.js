@@ -28,6 +28,11 @@ export default async function ProfilePage() {
         <p className="text-sm text-stone-400">{user.emailAddresses[0]?.emailAddress}</p>
       </div>
 
+      <div className="bg-white border border-stone-100 rounded-2xl p-6 mb-8">
+        <h2 className="font-playfair text-xl text-stone-700 mb-4">Edit profile</h2>
+        <ProfileForm profile={profile} />
+      </div>
+
       <h2 className="font-playfair text-xl text-stone-700 mb-4">My reviews</h2>
       <div className="space-y-4">
         {(!reviews || reviews.length === 0) && (
