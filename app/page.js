@@ -16,22 +16,43 @@ export default async function Home() {
     .from('users')
     .select('clerk_user_id, username')
 
+  const reviewsList = reviews ? reviews : []
+
+  // Turn arrays into simple lookup objects so rendering stays clean.
   const usersMap = {}
-  users?.forEach(u => { usersMap[u.clerk_user_id] = u.username })
+  if (users) {
+    users.forEach((user) => {
+      usersMap[user.clerk_user_id] = user.username
+    })
+  }
 
   const imageMap = {}
   try {
-    const clerkUserIds = [...new Set(reviews?.map(r => r.clerk_user_id) || [])]
+    // Collect all clerk user ids that appear in reviews.
+    const clerkUserIdSet = new Set()
+    reviewsList.forEach((review) => {
+      if (review.clerk_user_id) {
+        clerkUserIdSet.add(review.clerk_user_id)
+      }
+    })
+
+    const clerkUserIds = Array.from(clerkUserIdSet)
     if (clerkUserIds.length > 0) {
       const client = await clerkClient()
       const { data: clerkUsers } = await client.users.getUserList({ userId: clerkUserIds })
-      clerkUsers?.forEach(u => {
-        imageMap[u.id] = u.imageUrl
-      })
+
+      if (clerkUsers) {
+        clerkUsers.forEach((clerkUser) => {
+          imageMap[clerkUser.id] = clerkUser.imageUrl
+        })
+      }
     }
   } catch (e) {
     console.error('Clerk fetch failed:', e.message)
   }
+
+  const noReviews = reviewsList.length === 0
+  const shouldShowReviewForm = Boolean(userId)
 
   return (
     <div>
@@ -40,13 +61,13 @@ export default async function Home() {
         <p className="text-sm text-stone-400">Honest takes from real coffee drinkers</p>
       </div>
       <div className="flex justify-end mb-6">
-        {userId && <ReviewForm />}
+        {shouldShowReviewForm && <ReviewForm />}
       </div>
       <div className="space-y-4">
-        {(!reviews || reviews.length === 0) && (
+        {noReviews && (
           <p className="text-sm text-stone-400 text-center py-16">No reviews yet - be the first!</p>
         )}
-        {reviews?.map(review => (
+        {reviewsList.map((review) => (
           <ReviewCard
             key={review.id}
             review={review}
